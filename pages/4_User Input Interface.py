@@ -27,27 +27,19 @@ def load_encoders():
 
 @st.cache_data
 def load_dropdown_data():
-    """Build state->city->zip mapping and state medians from training data."""
-    train = pd.read_parquet('artifacts/data/train.parquet')
-    train = train.dropna(subset=['city', 'zip_code'])
-    train['zip_code'] = train['zip_code'].astype(int).astype(str)
+    """Load state->city->zip mapping and state medians (see scripts/build_page4_data.py)."""
+    with open('artifacts/page4/dropdown.json', encoding='utf-8') as f:
+        data = json.load(f)
 
-    state_cities = (
-        train.groupby('state')['city']
-        .apply(lambda x: sorted(x.unique().tolist()))
-        .to_dict()
-    )
-    city_zips = (
-        train.groupby(['state', 'city'])['zip_code']
-        .apply(lambda x: sorted(x.unique().tolist()))
-        .to_dict()
-    )
-    state_medians = (
-        train.groupby('state')[['house_size', 'acre_lot']]
-        .median()
-        .to_dict(orient='index')
-    )
-    return state_cities, city_zips, state_medians
+    state_cities = {
+        state: sorted(cities) for state, cities in data['city_zips'].items()
+    }
+    city_zips = {
+        (state, city): zips
+        for state, cities in data['city_zips'].items()
+        for city, zips in cities.items()
+    }
+    return state_cities, city_zips, data['state_medians']
 
 
 booster = load_model()

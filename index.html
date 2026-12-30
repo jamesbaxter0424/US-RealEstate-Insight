@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>US-RealEstate Insight</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css" />
+</head>
+<body>
+  <noscript>This dashboard needs JavaScript to run.</noscript>
+  <div id="root"></div>
+  <script type="module">
+    // Runs the Streamlit app in the browser via stlite (Pyodide / WebAssembly).
+    // Any new page or artifact the app reads must be added to this list.
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js";
+
+    const paths = [
+      "Project Overview.py",
+      "pages/1_Confounding Aware Price Modeling.py",
+      "pages/2_Geospatial & External Factor Analysis.py",
+      "pages/3_Investment Opportunity & Anomaly Detection.py",
+      "pages/4_User Input Interface.py",
+      "artifacts/data/encoders.json",
+      "artifacts/page1/metrics.json",
+      "artifacts/page1/shap_values_naive.parquet",
+      "artifacts/page1/shap_values_aware.parquet",
+      "artifacts/page1/shap_summary_naive.png",
+      "artifacts/page1/shap_summary_aware.png",
+      "artifacts/page1/aware_model.lgbm",
+      "artifacts/page2/state_summary.parquet",
+      "artifacts/page2/city_summary.parquet",
+      "artifacts/page3/residuals.parquet",
+      "artifacts/page4/dropdown.json",
+    ];
+
+    mount(
+      {
+        entrypoint: "Project Overview.py",
+        requirements: ["pandas", "pyarrow", "altair", "lightgbm"],
+        files: Object.fromEntries(paths.map((p) => [p, { url: encodeURI(p) }])),
+      },
+      document.getElementById("root"),
+    );
+  </script>
+</body>
+</html>

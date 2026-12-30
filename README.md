@@ -45,7 +45,7 @@ The system is built around the USA Real Estate Dataset from Kaggle [1], authored
 
 ## Application
 
-The application runs locally via Streamlit (see **Running Instructions** below). There is no hosted public URL at this time.
+Live demo: <https://jamesbaxter0424.github.io/US-RealEstate-Insight/> (runs in the browser; the first load is slow). To run it locally with Streamlit, see **Running Instructions** below.
 
 ---
 
@@ -72,9 +72,10 @@ python scripts/preprocess.py            # clean data, feature engineering, train
 python scripts/train_page1.py           # train naive & aware LightGBM models, compute SHAP values
 python scripts/preprocess_page2.py      # compute state- and city-level geospatial summaries
 python scripts/compute_residuals_page3.py  # compute residuals on the test set
+python scripts/build_page4_data.py      # build the Page 4 dropdown lookup file
 ```
 
-> All four scripts need to be run only once. Subsequent app launches read from the pre-built parquet and JSON artifacts directly.
+> All five scripts need to be run only once. Subsequent app launches read from the pre-built parquet and JSON artifacts directly.
 
 ### Launch the Dashboard
 
@@ -84,11 +85,23 @@ streamlit run "Project Overview.py"
 
 Open the URL printed in your terminal. Use the sidebar to navigate between the four pages.
 
+### GitHub Pages Version
+
+`index.html` runs the same app entirely in the browser with [stlite](https://github.com/whitphx/stlite), so no Python server is needed. The first load is slow because the browser downloads a Python runtime and the data files. To preview it locally:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`. Pushing to `main` deploys the site through `.github/workflows/pages.yml` (requires **Settings → Pages → Source** to be **GitHub Actions**). If you add a page or an artifact that the app reads, also add it to the file list in `index.html`.
+
 ---
 
 ## Repository Structure
 
 ```
+├── index.html                # GitHub Pages entry point (stlite)
+├── .github/workflows/pages.yml  # GitHub Pages deployment
 ├── Project Overview.py       # Streamlit entry point
 ├── pages/
 │   ├── 1_Confounding Aware Price Modeling.py
@@ -101,12 +114,14 @@ Open the URL printed in your terminal. Use the sidebar to navigate between the f
 │   ├── preprocess.py               # data cleaning & feature engineering
 │   ├── preprocess_page2.py         # geospatial aggregations
 │   ├── train_page1.py              # model training & SHAP
-│   └── compute_residuals_page3.py  # residual computation
+│   ├── compute_residuals_page3.py  # residual computation
+│   └── build_page4_data.py         # Page 4 dropdown lookup
 ├── artifacts/
 │   ├── data/                       # preprocessed parquet + encoders
 │   ├── page1/                      # models, SHAP values, metrics
 │   ├── page2/                      # state & city summaries
-│   └── page3/                      # residuals
+│   ├── page3/                      # residuals
+│   └── page4/                      # dropdown lookup
 ├── visualizations/                 # static screenshots used in report
 ├── Proposal.md
 ├── Report.md
